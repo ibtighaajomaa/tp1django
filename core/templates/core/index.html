@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Gérez vos tâches et objectifs avec Ma Liste Django - simple et efficace.">
+  <title>Ma Liste Django</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+    }
+
+    .header h1 span {
+      background: linear-gradient(90deg, #a78bfa, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header p {
+      color: rgba(255,255,255,0.5);
+      margin-top: 8px;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .stat {
+      flex: 1;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #a78bfa;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.45);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 2px;
+    }
+
+    .task-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 16px 20px;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      animation: slideIn 0.4s ease forwards;
+      opacity: 0;
+    }
+
+    .task-item:hover {
+      transform: translateX(4px);
+      background: rgba(167, 139, 250, 0.08);
+      border-color: rgba(167, 139, 250, 0.3);
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .task-item:nth-child(1) { animation-delay: 0.05s; }
+    .task-item:nth-child(2) { animation-delay: 0.10s; }
+    .task-item:nth-child(3) { animation-delay: 0.15s; }
+    .task-item:nth-child(4) { animation-delay: 0.20s; }
+    .task-item:nth-child(5) { animation-delay: 0.25s; }
+
+    .task-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .task-icon.done {
+      background: rgba(52, 211, 153, 0.15);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    .task-icon.pending {
+      background: rgba(167, 139, 250, 0.15);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+    }
+
+    .task-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .task-item.completed .task-title {
+      text-decoration: line-through;
+      color: rgba(255,255,255,0.35);
+    }
+
+    .task-meta {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.35);
+      margin-top: 3px;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 99px;
+      flex-shrink: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-done {
+      background: rgba(52, 211, 153, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    .badge-pending {
+      background: rgba(251, 191, 36, 0.1);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.2);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 0;
+      color: rgba(255,255,255,0.35);
+    }
+
+    .empty-state .emoji { font-size: 3rem; margin-bottom: 12px; }
+    .empty-state p { font-size: 0.95rem; }
+
+    .admin-link {
+      display: block;
+      text-align: center;
+      margin-top: 24px;
+      color: rgba(167, 139, 250, 0.7);
+      font-size: 0.85rem;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .admin-link:hover { color: #a78bfa; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🎯 Mes <span>Objectifs</span></h1>
+      <p>Suivez vos tâches et restez productif</p>
+    </div>
+
+    <div class="card">
+      <!-- Barre de stats -->
+      <div class="stats-bar">
+        <div class="stat">
+          <div class="stat-value">{{ tasks|length }}</div>
+          <div class="stat-label">Total</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" style="color: #34d399;">
+            {% with done=tasks|dictsort:"completed" %}
+              {{ tasks|length }}
+            {% endwith %}
+          </div>
+          <div class="stat-label">Tâches</div>
+        </div>
+      </div>
+
+      <!-- Liste des tâches -->
+      <ul class="task-list">
+        {% for task in tasks %}
+          <li class="task-item {% if task.completed %}completed{% endif %}">
+            <div class="task-icon {% if task.completed %}done{% else %}pending{% endif %}">
+              {% if task.completed %}✅{% else %}🔵{% endif %}
+            </div>
+            <div class="task-content">
+              <div class="task-title">{{ task.title }}</div>
+              <div class="task-meta">Créée le {{ task.created_at|date:"d/m/Y" }}</div>
+            </div>
+            <span class="badge {% if task.completed %}badge-done{% else %}badge-pending{% endif %}">
+              {% if task.completed %}Faite{% else %}En cours{% endif %}
+            </span>
+          </li>
+        {% empty %}
+          <li>
+            <div class="empty-state">
+              <div class="emoji">📋</div>
+              <p>Aucune tâche pour le moment.<br>Ajoutez-en via l'interface admin !</p>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <a href="/admin" class="admin-link">⚙️ Gérer les tâches dans l'admin →</a>
+  </div>
+</body>
+</html>
